@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>危机评估 MVP</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --card: #fffdf8;
+        --text: #1f2a2e;
+        --accent: #005f73;
+        --accent-2: #bb3e03;
+        --border: #d7cec0;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 20% 10%, #e6f2ef, transparent 35%),
+          radial-gradient(circle at 90% 20%, #fbe7d7, transparent 30%),
+          var(--bg);
+      }
+
+      .wrap {
+        max-width: 920px;
+        margin: 36px auto;
+        padding: 0 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      h1 { margin: 0 0 14px; font-size: 26px; }
+      p { margin: 0 0 20px; color: #405258; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      label { font-size: 13px; color: #496066; display: block; margin-bottom: 4px; }
+      input, select, button {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        padding: 10px;
+        background: white;
+      }
+
+      .actions {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      button {
+        font-weight: 700;
+        color: #fff;
+        border: none;
+        background: linear-gradient(135deg, var(--accent), #0a9396);
+        cursor: pointer;
+      }
+
+      #exportPdf {
+        background: linear-gradient(135deg, #9a3412, #c2410c);
+      }
+
+      .result {
+        margin-top: 16px;
+        padding: 14px;
+        border: 1px dashed #b4c3bf;
+        border-radius: 12px;
+        background: #f9fcfb;
+      }
+
+      .level { font-size: 22px; font-weight: 800; color: var(--accent-2); }
+      .muted { color: #5f767d; font-size: 14px; }
+
+      ul { margin: 8px 0 0 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>危机诊断引擎 MVP</h1>
+        <p>输入事件信息，点击“生成诊断”，输出危机等级、评分、关键触发因子和第一小时行动清单。</p>
+
+        <form id="form" class="grid">
+          <div><label>公司名称（报告）</label><input name="company_name" value="Client" /></div>
+          <div><label>事件标题（报告）</label><input name="incident_title" value="Crisis Assessment Case" /></div>
+          <div><label>事件类型</label><select name="event_type"><option value="product_quality">产品质量</option><option value="compliance">合规</option><option value="data_security">数据安全</option><option value="labor">劳工</option><option value="founder_behavior">创始人行为</option><option value="finance_fraud">财务舞弊</option><option value="esg">ESG</option><option value="other">其他</option></select></div>
+          <div><label>是否伤亡</label><select name="injury"><option value="no">否</option><option value="yes">是</option></select></div>
+          <div><label>是否监管介入</label><select name="regulation"><option value="none">无</option><option value="possible">可能</option><option value="active">已介入</option></select></div>
+          <div><label>脆弱群体影响</label><select name="vulnerable_group"><option value="no">否</option><option value="yes">是</option></select></div>
+          <div><label>证据清晰度</label><select name="evidence_clarity"><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+          <div><label>传播速度</label><select name="spread_speed"><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></div>
+          <div><label>情绪强度</label><select name="sentiment"><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></div>
+          <div><label>媒体/KOL强度</label><select name="kol_media"><option value="none">无</option><option value="some">部分</option><option value="strong">强</option></select></div>
+          <div><label>热搜情况</label><select name="trending"><option value="none">无</option><option value="regional">区域</option><option value="national">全国</option></select></div>
+          <div><label>业务影响</label><select name="business_impact"><option value="none">无</option><option value="possible">可能</option><option value="active">已发生</option></select></div>
+          <div><label>组织准备度</label><select name="preparedness"><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+          <div><label>数据泄露+业务中断</label><select name="data_security_shutdown"><option value="false">否</option><option value="true">是</option></select></div>
+        </form>
+
+        <div class="actions">
+          <button id="submit">生成诊断</button>
+          <button id="exportPdf" type="button">导出 PDF 报告</button>
+        </div>
+        <div id="result" class="result muted">等待输入...</div>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('form');
+      const result = document.getElementById('result');
+      const btn = document.getElementById('submit');
+      const exportBtn = document.getElementById('exportPdf');
+
+      function buildPayload() {
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.data_security_shutdown = data.data_security_shutdown === 'true';
+        return data;
+      }
+
+      btn.addEventListener('click', async () => {
+        const data = buildPayload();
+
+        result.textContent = '计算中...';
+
+        try {
+          const resp = await fetch('/assess', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          const out = await resp.json();
+
+          if (!resp.ok) {
+            result.innerHTML = `<span style="color:#bb3e03">请求失败：</span>${JSON.stringify(out)}`;
+            return;
+          }
+
+          const triggers = (out.key_triggers || []).map(i => `<li>${i.factor}: +${i.score}</li>`).join('');
+          const actions = (out.action_list || []).map(i => `<li>${i}</li>`).join('');
+          const redline = out.redline_triggered ? `\n红线触发：${out.redline_reasons.join('、')}` : '';
+
+          result.innerHTML = `
+            <div class="level">危机等级 ${out.level}</div>
+            <div>风险评分 ${out.score}</div>
+            <div class="muted">基准等级 ${out.base_level}${redline}</div>
+            <div style="margin-top:8px;font-weight:700;">关键触发因子</div>
+            <ul>${triggers || '<li>暂无明显触发因子</li>'}</ul>
+            <div style="margin-top:8px;font-weight:700;">第一小时行动清单</div>
+            <ul>${actions || '<li>保持监测</li>'}</ul>
+          `;
+        } catch (err) {
+          result.innerHTML = `<span style="color:#bb3e03">网络异常：</span>${String(err)}`;
+        }
+      });
+
+      exportBtn.addEventListener('click', async () => {
+        const data = buildPayload();
+        exportBtn.disabled = true;
+        exportBtn.textContent = '导出中...';
+
+        try {
+          const resp = await fetch('/assess/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+
+          if (!resp.ok) {
+            const out = await resp.text();
+            result.innerHTML = `<span style="color:#bb3e03">PDF导出失败：</span>${out}`;
+            return;
+          }
+
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const now = new Date();
+          const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;
+          a.href = url;
+          a.download = `crisis_report_${stamp}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          result.innerHTML = `<span style="color:#bb3e03">PDF导出异常：</span>${String(err)}`;
+        } finally {
+          exportBtn.disabled = false;
+          exportBtn.textContent = '导出 PDF 报告';
+        }
+      });
+    </script>
+  </body>
+</html>

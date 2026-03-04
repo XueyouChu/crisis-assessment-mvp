@@ -1,0 +1,73 @@
+weights:
+  legal_risk: 0.35
+  human_sensitivity: 0.20
+  spread_risk: 0.25
+  business_risk: 0.20
+
+scoring:
+  # Weighted score calibration for MVP v1; keep in rules for easy tuning.
+  calibration_factor: 1.16
+
+scores:
+  event_type:
+    product_quality: 10
+    compliance: 15
+    data_security: 18
+    labor: 8
+    founder_behavior: 12
+    finance_fraud: 20
+    esg: 10
+    other: 8
+
+  injury:
+    no: 0
+    yes: 25
+
+  regulation:
+    none: 0
+    possible: 10
+    active: 20
+
+  vulnerable_group:
+    no: 0
+    yes: 15
+
+  evidence_clarity:
+    high: 0
+    medium: 5
+    low: 10
+
+  spread_speed:
+    low: 5
+    medium: 10
+    high: 15
+
+  sentiment:
+    low: 3
+    medium: 6
+    high: 10
+
+  kol_media:
+    none: 0
+    some: 3
+    strong: 6
+
+  trending:
+    none: 0
+    regional: 3
+    national: 6
+
+  business_impact:
+    none: 0
+    possible: 10
+    active: 15
+
+  preparedness:
+    high: 0
+    medium: 5
+    low: 10
+
+redlines:
+  injury: yes
+  regulation: active
+  data_security_shutdown: true
